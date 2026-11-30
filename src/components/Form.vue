@@ -2,6 +2,7 @@
   <form
     :class="['js-form', 'js-form--' + theme]"
     :novalidate="novalidate"
+    :aria-busy="isSubmitting ? 'true' : undefined"
     @submit.prevent="handleSubmit"
   >
     <JsAlert
@@ -208,6 +209,7 @@
           v-if="resetButton"
           theme="light"
           size="sm"
+          :disabled="isSubmitting"
           :item="{ label: resetButtonLabel, button: 'button', onClick: reset }"
         />
         <span class="js-form__spacer" aria-hidden="true"></span>
@@ -215,20 +217,22 @@
           v-if="currentStep > 0"
           theme="light"
           size="sm"
+          :disabled="isSubmitting"
           :item="{ label: backButtonLabel, button: 'button', onClick: back }"
         />
         <JsNavItem
           v-if="currentStep < totalSteps - 1"
           theme="blue"
           size="sm"
+          :disabled="isSubmitting"
           :item="{ label: nextButtonLabel, button: 'button', onClick: next }"
         />
         <JsNavItem
           v-else
           theme="blue"
           size="sm"
-          :disabled="submitting"
-          :item="{ label: submitButtonLabel, button: 'submit' }"
+          :disabled="isSubmitting"
+          :item="{ label: submitButtonLabel, button: 'submit', wait: isSubmitting }"
         />
       </div>
     </div>
@@ -319,6 +323,10 @@ export default {
       type: Object,
       default: null,
     },
+    submitting: {
+      type: Boolean,
+      default: false,
+    },
   },
   emits: [
     "update:modelValue",
@@ -333,11 +341,14 @@ export default {
       formUid: createUid("js-form"),
       errors: [],
       currentStep: 0,
-      submitting: false,
+      internalSubmitting: false,
       defaultValues: [],
     };
   },
   computed: {
+    isSubmitting() {
+      return Boolean(this.submitting || this.internalSubmitting);
+    },
     items() {
       return Array.isArray(this.modelValue?.items) ? this.modelValue.items : [];
     },
@@ -545,15 +556,18 @@ export default {
         item.value = Array.isArray(def) ? [...def] : def ?? "";
       });
       this.currentStep = 0;
-      this.submitting = false;
+      this.internalSubmitting = false;
       this.$emit("update:modelValue", this.modelValue);
       this.$emit("reset");
     },
     handleSubmit() {
+      if (this.isSubmitting) {
+        return;
+      }
       if (!this.novalidate && !this.validateStep(this.currentStep)) {
         return;
       }
-      this.submitting = true;
+      this.internalSubmitting = true;
       const payload = this.items
         .filter((item) => !item.header && item.type !== "alert")
         .map((item) => ({
@@ -564,7 +578,7 @@ export default {
       if (this.resetOnSubmit) {
         this.reset();
       } else {
-        this.submitting = false;
+        this.internalSubmitting = false;
       }
     },
   },

@@ -238,6 +238,7 @@ export const formsDocs = [
       theme: { values: "light | dark", description: "Light or dark theme forwarded to fields and alerts." },
       parseMarkdown: { values: "Boolean | String", description: "Enables JsMarkdown in labels, hints, section headers, and alerts." },
       status: { values: "{ type, title, message, dismissible?, variant?, icon? } | null", description: "Optional top-level JsAlert status banner." },
+      submitting: { values: "true | false", description: "Marks the form as busy during async submission, disabling action buttons, showing a spinner on the submit JsNavItem, and setting aria-busy." },
     },
     emitDocs: {
       "update:modelValue": { payload: "Object", description: "Emitted when field values change." },

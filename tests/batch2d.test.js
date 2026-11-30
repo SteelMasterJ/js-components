@@ -176,6 +176,39 @@ describe("JsForm", () => {
       { name: "role", value: "dev" },
     ]);
   });
+
+  it("disables submit button, renders spinner icon, sets aria-busy, and blocks duplicate submit while submitting is true", async () => {
+    const model = {
+      items: [{ name: "name", label: "Name", value: "Ada" }],
+    };
+
+    const wrapper = mount(JsForm, {
+      props: {
+        modelValue: model,
+        submitting: false,
+        submitButtonLabel: "Send Message",
+      },
+    });
+
+    const submitBtn = () => wrapper.find('button[type="submit"]');
+    expect(submitBtn().attributes("disabled")).toBeUndefined();
+    expect(submitBtn().find(".js-icon--spin").exists()).toBe(false);
+    expect(wrapper.find("form").attributes("aria-busy")).toBeUndefined();
+
+    await wrapper.setProps({ submitting: true, submitButtonLabel: "Sending..." });
+
+    expect(wrapper.find("form").attributes("aria-busy")).toBe("true");
+    expect(submitBtn().attributes("disabled")).toBeDefined();
+    expect(submitBtn().find(".js-icon--spin").exists()).toBe(true);
+
+    // Attempting to submit while submitting is true should not emit submit
+    await wrapper.find("form").trigger("submit");
+    expect(wrapper.emitted("submit")).toBeUndefined();
+
+    await wrapper.setProps({ submitting: false, submitButtonLabel: "Send Message" });
+    expect(submitBtn().attributes("disabled")).toBeUndefined();
+    expect(submitBtn().find(".js-icon--spin").exists()).toBe(false);
+  });
 });
 
 describe("PlaygroundApp Full Library Integration (Batches 2A–2D)", () => {
