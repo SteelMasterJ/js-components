@@ -15,7 +15,7 @@
         :items="menuConfigButtons"
       />
 
-      <div v-if="showSearch" class="js-panel-nav__search" role="search">
+      <div v-if="showSearch" class="js-panel-nav__search" role="search" :aria-label="searchLandmarkLabel">
         <div v-if="searchOpen" class="js-panel-nav__search-box">
           <JsIcon name="search" class="js-panel-nav__search-icon" />
           <input
@@ -426,6 +426,9 @@ export default {
     },
   },
   computed: {
+    searchLandmarkLabel() {
+      return `Search ${this.itemUnits} in ${this.ariaLabel}`;
+    },
     menuConfigButtons() {
       return this.menuConfig.map((mC, idx) => ({
         ...mC.button,

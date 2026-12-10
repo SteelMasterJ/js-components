@@ -105,13 +105,13 @@ function onAction(_e, item) {
           <div class="pg-row" style="padding: 0.35rem 0;">
             <JsNavItem
               size="xs"
-              theme="light-text"
+              theme="dark-text"
               :item="{ label: 'Filter', icon: 'search', button: 'button' }"
               @click="onAction"
             />
             <JsNavItem
               size="xs"
-              theme="light-text"
+              theme="dark-text"
               :item="{ label: 'Alerts', icon: 'bell', button: 'button' }"
               @click="onAction"
             />

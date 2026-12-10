@@ -100,7 +100,7 @@
         <slot name="actions">
           <JsPanelNav
             v-if="buttons && buttons.length"
-            aria-label="Page actions"
+            :aria-label="resolvedActionsLabel"
             :size="buttonSize"
             :items="buttons"
             layout="rows"
@@ -128,7 +128,7 @@
       <JsPanelNav
         v-if="bannerButtons && bannerButtons.length"
         class="js-title-bar__banner-buttons"
-        aria-label="Banner actions"
+        :aria-label="resolvedBannerActionsLabel"
         :items="bannerButtons"
         layout="rows"
         size="sm"
@@ -229,6 +229,10 @@ export default {
       type: String,
       default: "",
     },
+    actionsLabel: {
+      type: String,
+      default: "",
+    },
     buttonSize: {
       type: String,
       default: "md",
@@ -275,6 +279,19 @@ export default {
     },
     resolvedTitle() {
       return this.title || this.label;
+    },
+    plainTitle() {
+      return String(this.resolvedTitle || "")
+        .replace(/[*_`~#>\[\]()]/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
+    },
+    resolvedActionsLabel() {
+      if (this.actionsLabel) return this.actionsLabel;
+      return this.plainTitle ? `${this.plainTitle} actions` : "Page actions";
+    },
+    resolvedBannerActionsLabel() {
+      return this.plainTitle ? `${this.plainTitle} banner actions` : "Banner actions";
     },
     resolvedSubTitle() {
       return this.subTitle || this.subLabel;
